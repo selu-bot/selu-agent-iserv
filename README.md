@@ -51,9 +51,20 @@ Attachment URLs must remain on the configured IServ origin and within the expect
 
 PDF parsing runs in a separate one-shot process with page, output, memory, CPU, and timeout limits. The main capability process does not invoke an unrestricted PDF parser on untrusted input.
 
-## Risk classes
+## Risk classes and proactivity
 
-Every tool in the manifest declares a `risk` class next to its `recommended_policy`. All tools only read, except `confirm_parent_letter`, which is `external`: it tells the school that a letter was seen and cannot be undone, so it stays an explicit step for the user. Selu servers from before risk classes ignore the key.
+Every tool in the manifest declares a `risk` class next to its `recommended_policy`. All tools only read, except `confirm_parent_letter`, which is `external`: it tells the school that a letter was seen and cannot be undone, so it stays an explicit step for the user.
+
+The manifest also carries a `proactivity` block (Selu provider contract, version 1). It lets a Selu server that supports the contract look for new things on its own, without changes to the server:
+
+| Watcher | Tool call | Kind | Item id |
+| --- | --- | --- | --- |
+| `parent_letters` | `check_parent_letters { unread_only: true, limit: 50 }` | `parent_letter` | `href` |
+| `notifications` | `check_notifications { limit: 50 }` | `notification` | `id` |
+
+The server reports each item once per id, reads its time from `date_sort` (letters, Unix seconds) or `date_iso` (notifications), and may open a letter with `get_parent_letter` when it needs the full text. It decides how often to look, between every 15 minutes and every 3 hours; each look is a login to the school's IServ. It never calls `confirm_parent_letter` on its own. Labels are in English and German.
+
+Selu servers from before the contract ignore both the `risk` keys and the `proactivity` block, so the skill installs and works there as before. `tests/test_proactivity.py` checks the block against the contract's rules and runs both watchers against the fake IServ pages.
 
 ## Configuration
 

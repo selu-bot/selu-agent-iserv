@@ -99,6 +99,72 @@ tools:
     risk: read
     recommended_policy: allow
 
+# What this skill lets the Selu watch on its own (Selu's provider contract).
+# Servers from before that contract ignore this block and the `risk` keys.
+proactivity:
+  contract: 1
+  label: { en: "School (IServ)", de: "Schule (IServ)" }
+
+  signals:
+    - kind: parent_letter
+      label: { en: "New parent letter", de: "Neuer Elternbrief" }
+      seen_in: { en: "a parent letter", de: "einem Elternbrief" }
+      description: >
+        A letter from the school to the parents of one child that has not been opened yet.
+        It often carries a date, a deadline, something to bring or pay, or asks for a read
+        confirmation. The list only has the subject, the child, the sender and the date;
+        the text, the attachments and whether a confirmation is asked for are in the detail.
+      importance: high
+      urgency: today
+      sensitivity: normal
+      may_interrupt: false
+      item:
+        id: "$.href"
+        title: "$.title"
+        occurred_at: "$.date_sort"
+        people:
+          - { path: "$.sender", type: name, role: sender }
+        topic: ["$.title", "$.child"]
+      detail:
+        tool: get_parent_letter
+        args: { href: "{{href}}" }
+
+    - kind: notification
+      label: { en: "New school notification", de: "Neue Benachrichtigung der Schule" }
+      seen_in: { en: "a school notification", de: "einer Benachrichtigung der Schule" }
+      description: >
+        A notification from the school's IServ account: a short title and message with a
+        date. Many only point at something else, such as a new parent letter, which is
+        reported as its own kind; those need no second mention.
+      importance: normal
+      urgency: whenever
+      sensitivity: normal
+      may_interrupt: false
+      item:
+        id: "$.id"
+        title: "$.title"
+        occurred_at: "$.date_iso"
+        topic: ["$.title", "$.message"]
+
+  watchers:
+    - id: parent_letters
+      label: { en: "Letters from school", de: "Briefe von der Schule" }
+      tool: check_parent_letters
+      args: { unread_only: true, limit: 50 }
+      items: "$.letters"
+      emits: parent_letter
+      min_interval_s: 900
+      max_interval_s: 10800
+
+    - id: notifications
+      label: { en: "School notifications", de: "Benachrichtigungen der Schule" }
+      tool: check_notifications
+      args: { limit: 50 }
+      items: "$.notifications"
+      emits: notification
+      min_interval_s: 900
+      max_interval_s: 10800
+
 network:
   mode: allowlist
   hosts:
