@@ -21,6 +21,7 @@ tools:
           type: boolean
           description: If true, return only unread letters (default false)
       required: []
+    risk: read
     recommended_policy: allow
 
   - name: get_parent_letter
@@ -35,6 +36,7 @@ tools:
           description: The relative URL path of the parent letter (from check_parent_letters results)
       required:
         - href
+    risk: read
     recommended_policy: allow
 
   - name: confirm_parent_letter
@@ -49,6 +51,7 @@ tools:
           description: The relative URL path of the parent letter to confirm
       required:
         - href
+    risk: external
     recommended_policy: ask
 
   - name: download_attachment
@@ -63,6 +66,7 @@ tools:
           description: The relative URL path of the attachment to download
       required:
         - attachment_href
+    risk: read
     recommended_policy: allow
 
   - name: check_notifications
@@ -76,6 +80,7 @@ tools:
           type: integer
           description: Maximum number of notifications to return (default 20)
       required: []
+    risk: read
     recommended_policy: allow
 
   - name: parse_pdf_attachment
@@ -91,6 +96,7 @@ tools:
           description: The relative URL path of the PDF attachment from get_parent_letter
       required:
         - attachment_href
+    risk: read
     recommended_policy: allow
 
 network:

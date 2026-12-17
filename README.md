@@ -51,6 +51,10 @@ Attachment URLs must remain on the configured IServ origin and within the expect
 
 PDF parsing runs in a separate one-shot process with page, output, memory, CPU, and timeout limits. The main capability process does not invoke an unrestricted PDF parser on untrusted input.
 
+## Risk classes
+
+Every tool in the manifest declares a `risk` class next to its `recommended_policy`. All tools only read, except `confirm_parent_letter`, which is `external`: it tells the school that a letter was seen and cannot be undone, so it stays an explicit step for the user. Selu servers from before risk classes ignore the key.
+
 ## Configuration
 
 Selu injects the declared credentials when it starts the capability. No username or password is stored in this repository.
