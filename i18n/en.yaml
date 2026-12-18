@@ -1,0 +1,19 @@
+agent:
+  name: IServ School Assistant
+  description: Helps you keep up with parent letters and notifications from school
+  long_description: >-
+    Checks IServ for new parent letters, reads them, sends read confirmations,
+    downloads attachments and shows school notifications.
+
+capabilities:
+  iserv:
+    credentials:
+      ISERV_BASE_URL:
+        label: "School's IServ address"
+        description: "The web address of your school's IServ. Leave empty for https://mags-greven.de."
+      USERNAME:
+        label: "Username"
+        description: "The username you sign in to your school's IServ with, usually firstname.lastname."
+      PASSWORD:
+        label: "Password"
+        description: "The password of your IServ account, the same one you use on the school's IServ page."

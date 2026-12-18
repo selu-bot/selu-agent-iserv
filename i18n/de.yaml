@@ -24,3 +24,16 @@ tools:
   iserv__check_notifications:
     label: Benachrichtigungen prüfen
     description: Aktuelle Benachrichtigungen aus IServ abrufen
+
+capabilities:
+  iserv:
+    credentials:
+      ISERV_BASE_URL:
+        label: "IServ-Adresse der Schule"
+        description: "Die Internetadresse des IServ eurer Schule. Für https://mags-greven.de leer lassen."
+      USERNAME:
+        label: "Benutzername"
+        description: "Der Benutzername, mit dem du dich beim IServ der Schule anmeldest, meist vorname.nachname."
+      PASSWORD:
+        label: "Passwort"
+        description: "Das Passwort deines IServ-Kontos, dasselbe wie auf der IServ-Seite der Schule."
