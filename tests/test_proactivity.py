@@ -204,3 +204,34 @@ def test_detail_arguments_open_the_reported_letter():
     args = render(detail["args"], letter)
     assert args == {"href": "/iserv/parentletter/parent/show/uuid-42/user-1"}
     jsonschema.validate(args, TOOLS[detail["tool"]]["input_schema"])
+
+
+def test_a_letter_of_the_last_days_is_reported_even_when_somebody_opened_it(monkeypatch):
+    # Parents often share one account: "opened" does not mean this person saw it. The
+    # middle letter of the fake list is opened; a day after it arrived the watch still
+    # reports it, and weeks later only the two that nobody opened.
+    import iserv_client
+    monkeypatch.setattr(iserv_client.time, "time", lambda: 1712800000 + 86400)
+    hrefs = [item["href"] for item in poll("parent_letters", PARENT_LETTER_LIST_HTML)]
+    assert "/iserv/parentletter/parent/show/uuid-41/user-1" in hrefs
+    assert len(hrefs) == 3
+    monkeypatch.setattr(iserv_client.time, "time", lambda: 1712800000 + 30 * 86400)
+    hrefs = [item["href"] for item in poll("parent_letters", PARENT_LETTER_LIST_HTML)]
+    assert hrefs == ["/iserv/parentletter/parent/show/uuid-42/user-1",
+                     "/iserv/parentletter/parent/show/uuid-40/user-1"]
+
+
+def test_the_watches_do_not_wait_longer_than_an_hour_and_ask_for_opened_letters_too():
+    assert all(watcher["max_interval_s"] <= 3600 for watcher in WATCHERS.values())
+    assert "unread_only" not in WATCHERS["parent_letters"]["args"]
+    assert WATCHERS["parent_letters"]["args"]["newer_than_days"] >= 1
+
+
+def test_what_the_school_sends_is_described_as_the_persons_own_affair():
+    # The server's judging reads these sentences. Neither may tell it to let school post go.
+    for kind in KINDS.values():
+        words = " ".join(kind["description"].split())
+        assert "own child" in words
+        assert kind["urgency"] == "today"
+    assert "needs no second mention" not in " ".join(KINDS["notification"]["description"].split()).replace(
+        "been told about already needs no second mention", "")

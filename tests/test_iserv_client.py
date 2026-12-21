@@ -457,3 +457,17 @@ class TestParsePdfAttachment:
 
         with pytest.raises(IServError, match="not a PDF"):
             client.parse_pdf_attachment("/iserv/attachment/fake.pdf")
+
+
+class TestNewerThanDays:
+    def test_rejects_what_is_not_a_small_whole_number(self):
+        client = IServClient()
+        for bad in (0, 366, "3", True):
+            with pytest.raises(IServError):
+                client.get_parent_letters(newer_than_days=bad)
+
+    def test_server_accepts_the_argument_and_rejects_a_bad_one(self):
+        from server import validate_args
+        validate_args("check_parent_letters", {"newer_than_days": 3, "limit": 50})
+        with pytest.raises(IServError):
+            validate_args("check_parent_letters", {"newer_than_days": 0})

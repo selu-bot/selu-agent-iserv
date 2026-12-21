@@ -67,6 +67,7 @@ class CapabilityState:
                     limit=args.get("limit", 20),
                     offset=args.get("offset", 0),
                     unread_only=args.get("unread_only", False),
+                    newer_than_days=args.get("newer_than_days"),
                 )
 
             if tool_name == "get_parent_letter":
@@ -125,7 +126,7 @@ def validate_args(tool_name: str, args: dict) -> None:
     if not isinstance(args, dict):
         raise IServError("args must be a JSON object")
     fields = {
-        "check_parent_letters": {"limit", "offset", "unread_only"},
+        "check_parent_letters": {"limit", "offset", "unread_only", "newer_than_days"},
         "check_notifications": {"limit"},
         "get_parent_letter": {"href"},
         "confirm_parent_letter": {"href"},
@@ -145,6 +146,8 @@ def validate_args(tool_name: str, args: dict) -> None:
         validate_integer(args["offset"], "offset", 0, 100_000)
     if "unread_only" in args and type(args["unread_only"]) is not bool:
         raise IServError("unread_only must be a boolean")
+    if "newer_than_days" in args:
+        validate_integer(args["newer_than_days"], "newer_than_days", 1, 365)
     for key in fields[tool_name] & {"href", "attachment_href"}:
         value = args.get(key)
         if not isinstance(value, str) or not value.strip() or len(value) > 4096:

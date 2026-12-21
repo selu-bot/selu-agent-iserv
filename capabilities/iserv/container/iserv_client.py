@@ -323,11 +323,14 @@ class IServClient:
         raise IServError("IServ listing exceeds the page limit; listing is incomplete")
 
     def get_parent_letters(self, limit: int = 20, offset: int = 0,
-                           unread_only: bool = False) -> dict[str, Any]:
+                           unread_only: bool = False,
+                           newer_than_days: int | None = None) -> dict[str, Any]:
         validate_integer(limit, "limit", 1, 100)
         validate_integer(offset, "offset", 0, 100_000)
         if type(unread_only) is not bool:
             raise IServError("unread_only must be a boolean")
+        if newer_than_days is not None:
+            validate_integer(newer_than_days, "newer_than_days", 1, 365)
         letters, seen = [], set()
         for soup in self._list_pages(LETTER_INDEX):
             if soup.select_one("table tbody") is None:
@@ -346,6 +349,13 @@ class IServClient:
         unread_total = sum(not letter["read"] for letter in letters)
         if unread_only:
             letters = [letter for letter in letters if not letter["read"]]
+        if newer_than_days is not None:
+            # "Read" only says that somebody opened the letter on this account, which
+            # parents often share. A letter of the last days is returned either way;
+            # an older one only while nobody has opened it.
+            oldest = time.time() - newer_than_days * 86400
+            letters = [letter for letter in letters
+                       if not letter["read"] or letter["date_sort"] >= oldest]
         letters.sort(key=lambda item: item["date_sort"], reverse=True)
         page = letters[offset:offset + limit]
         return {"letters": page, "total": len(letters), "unread_total": unread_total,
